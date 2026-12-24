@@ -2,7 +2,7 @@
 
 RSVP speed reader for any web page: hover a block, click it, read it one word at a time aligned on a red pivot letter.
 
-![Sprit Reader showing a paragraph one word at a time](store/screenshot-1-reading.png)
+![Clicking a paragraph and reading it one word at a time with Sprit Reader](store/demo.gif)
 
 ## Install
 1. Download the `sprit-reader` zip from the [latest release](https://github.com/conradcullen-maker/sprit-reader/releases/latest) and unzip it into a folder you will keep.
