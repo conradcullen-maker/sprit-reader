@@ -66,6 +66,14 @@
     return block;
   }
 
+  /** Every outermost block of text inside `node`, in page order. */
+  function allIn(node) {
+    return Array.from(node.querySelectorAll(CANDIDATES)).filter(c => {
+      const outer = c.parentElement && c.parentElement.closest(CANDIDATES);
+      return !(outer && node.contains(outer)) && !isSkipped(c) && isVisible(c) && textOf(c);
+    });
+  }
+
   /** A heading expands to itself + following blocks up to the next heading of the same or higher level. */
   function groupFor(block) {
     const level = headingLevel(block);
@@ -89,10 +97,7 @@
         if (isVisible(node) && textOf(node)) out.push(node);
         return;
       }
-      const inner = Array.from(node.querySelectorAll(CANDIDATES)).filter(c => {
-        const outer = c.parentElement && c.parentElement.closest(CANDIDATES);
-        return !(outer && node.contains(outer)) && !isSkipped(c) && isVisible(c) && textOf(c);
-      });
+      const inner = allIn(node);
       if (inner.length) out.push(...inner);
       else if (isTextDiv(node) && isVisible(node)) out.push(node);
     };
@@ -112,5 +117,5 @@
       a === b ? 0 : (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
   }
 
-  SR.blocks = { blockAt, groupFor, docOrder, textOf, isInteractive, headingLevel };
+  SR.blocks = { blockAt, allIn, groupFor, docOrder, textOf, isInteractive, headingLevel };
 })();

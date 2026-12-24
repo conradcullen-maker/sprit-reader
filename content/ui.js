@@ -81,7 +81,8 @@
           h("div", { class: "stat-label", text: "Font size" }),
           h("div", { class: "stat-val" },
             h("input", { class: "stat-input size", type: "number", min: 14, max: 96, step: 1, "aria-label": "Reader font size in pixels", ref: (e) => { r.panelSize = e; } }),
-            h("span", { class: "stat-unit", text: "PX" })))));
+            h("span", { class: "stat-unit", text: "PX" })))),
+      h("button", { class: "panel-open", ref: (e) => { r.openDoc = e; } }));
 
     /* reader box */
     const cbtn = (cls, title, glyph, key) =>

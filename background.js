@@ -1,5 +1,5 @@
-// Service worker: toolbar icon toggles the reader in the current tab, and
-// mirrors each tab's on/off state onto the action badge.
+// Service worker: toolbar icon toggles the reader in the current tab, opens the
+// PDF and ebook page, and mirrors each tab's on/off state onto the action badge.
 
 const CONTENT_FILES = [
   "content/core.js",
@@ -21,6 +21,13 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   }
 });
 
+const VIEWER = chrome.runtime.getURL("viewer/viewer.html");
+
+function openViewer(tab, src) {
+  const url = VIEWER + (src ? "?src=" + encodeURIComponent(src) : "");
+  return chrome.tabs.create({ url, index: tab.index + 1, windowId: tab.windowId });
+}
+
 chrome.action.onClicked.addListener(async (tab) => {
   if (!tab.id) return;
   try {
@@ -32,12 +39,16 @@ chrome.action.onClicked.addListener(async (tab) => {
       await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: CONTENT_FILES });
       await chrome.tabs.sendMessage(tab.id, { type: "rx.show" });
     } catch (err) {
-      // Restricted page (chrome://, Web Store, …) — nothing we can do.
+      // Restricted page (new tab, Web Store, a PDF from this computer, …). The reader
+      // can't run there, so offer the page that opens PDFs and ebooks instead.
+      const url = tab.url || "";
+      if (!url.startsWith(VIEWER)) openViewer(tab, /^file:.*\.pdf$/i.test(url) ? url : "");
     }
   }
 });
 
 chrome.runtime.onMessage.addListener((msg, sender) => {
+  if (msg && msg.type === "rx.open" && sender.tab) openViewer(sender.tab, msg.src);
   if (msg && msg.type === "rx.state" && sender.tab && sender.tab.id != null) {
     chrome.action.setBadgeText({ tabId: sender.tab.id, text: msg.enabled ? "ON" : "" });
   }

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sprit Reader</title>
+  <link rel="icon" href="../icons/icon32.png">
+  <link rel="stylesheet" href="viewer.css">
+  <script src="../content/core.js" defer></script>
+  <script src="../content/blocks.js" defer></script>
+  <script src="../content/reader.js" defer></script>
+  <script src="../content/ui.js" defer></script>
+  <script src="page.js" defer></script>
+  <script src="../content/index.js" defer></script>
+  <script src="viewer.js" type="module"></script>
+</head>
+<body>
+  <header id="bar" hidden>
+    <div id="title"></div>
+    <div class="tools">
+      <button id="prev" title="Previous part" aria-label="Previous part">←</button>
+      <select id="parts" aria-label="Go to"></select>
+      <button id="next" title="Next part" aria-label="Next part">→</button>
+      <button id="read" class="primary"></button>
+      <button id="another">Open another</button>
+    </div>
+  </header>
+
+  <section id="start">
+    <h1>Open a PDF or ebook</h1>
+    <p id="message" role="status">Drop a PDF or EPUB file here, or choose one. It stays on your computer.</p>
+    <button id="choose" class="primary">Choose file</button>
+    <form id="password" hidden>
+      <input id="passwordInput" type="password" autocomplete="off" aria-label="PDF password">
+      <button class="primary">Unlock</button>
+    </form>
+  </section>
+
+  <main id="doc" hidden>
+    <article id="text"></article>
+    <nav><button id="nextBottom">Next: <span id="nextName"></span> →</button></nav>
+  </main>
+
+  <input id="file" type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" hidden>
+</body>
+</html>

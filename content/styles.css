@@ -189,6 +189,12 @@ input[type="color"]::-webkit-color-swatch { border: none; border-radius: 0; }
 .stat-input.wpm { width: 62px; }
 .stat-input.size { width: 48px; }
 .stat-unit { font-size: 11px; letter-spacing: 0.1em; color: var(--color-neutral-600); }
+.panel-open {
+  display: block; width: 100%; padding: 9px 12px; text-align: left; font-size: 13px;
+  background: transparent; border: none; border-top: 1px solid var(--color-divider); color: var(--color-accent-700);
+}
+.panel-open:hover { background: rgba(89, 128, 166, 0.10); }
+.panel-open:focus-visible { outline-offset: -2px; }
 
 /* — reader box — */
 .box {

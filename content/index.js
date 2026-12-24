@@ -9,7 +9,9 @@
   const { core, blocks, reader, ui } = SR;
   const { storage, FACES } = core;
   const HOST_TAG = "sprit-reader-root";
-  const HOSTNAME = location.hostname || location.protocol.replace(":", "");
+  const PAGE = SR.page || null; // set on Sprit's own PDF and ebook page
+  const IS_PDF = document.contentType === "application/pdf"; // Chrome's PDF viewer, which the reader can't see into
+  const HOSTNAME = PAGE ? PAGE.name : location.hostname || location.protocol.replace(":", "");
   const NON_TEXT_INPUTS = /^(radio|checkbox|color|button|submit|reset|image|file)$/;
 
   const state = {
@@ -41,7 +43,7 @@
   // Register the toolbar message listener first so a click during init isn't lost.
   try {
     chrome.runtime.onMessage.addListener((msg) => {
-      const act = msg && { "rx.toggle": toggleAll, "rx.show": showAll }[msg.type];
+      const act = msg && { "rx.toggle": IS_PDF ? openDoc : toggleAll, "rx.show": IS_PDF ? openDoc : showAll }[msg.type];
       if (!act) return;
       if (ready) act(); else pending = act;
     });
@@ -262,6 +264,14 @@
     if (!state.enabled || !state.panelOpen) toggleAll();
   }
 
+  // Open a PDF or ebook as text: this tab's PDF, or a file the user picks.
+  function openDoc() {
+    if (PAGE) { PAGE.open(); return; }
+    try {
+      chrome.runtime.sendMessage({ type: "rx.open", src: IS_PDF ? location.href.split("#")[0] : "" }).catch(() => {});
+    } catch (e) {}
+  }
+
   function setCapturing(on) {
     state.capturing = on;
     render();
@@ -318,7 +328,8 @@
   async function begin(text, rect, anchorEl) {
     const words = reader.splitWords(text);
     if (!words.length) { clearSelection(); return; }
-    const key = core.hash(location.origin + location.pathname + location.search) + ":" + core.hash(text) + ":" + words.length;
+    const place = PAGE ? PAGE.key : location.origin + location.pathname + location.search;
+    const key = core.hash(place) + ":" + core.hash(text) + ":" + words.length;
     state.resumeKey = key;
 
     if (!state.hinted[HOSTNAME]) {
@@ -339,6 +350,12 @@
     renderBox(false);
     const w = boxWidth(), bh = r.box.offsetHeight;
     const x = clamp(rect.right + 12, 12, Math.max(12, innerWidth - w - 12));
+    if (rect.top > innerHeight || rect.bottom < 0) {
+      // A long section ends off screen: keep the box in view instead of following the last line.
+      setAnchor(null, x, Math.max(12, innerHeight - bh - 24));
+      render();
+      return;
+    }
     let y = rect.bottom + 12;
     if (y + bh > innerHeight - 12) {
       const above = rect.top - 12 - bh;
@@ -562,6 +579,7 @@
     // Panel
     on(r.panelCollapse, "click", () => { state.panelOpen = false; state.settingsOpen = false; rememberUi(); render(); });
     on(r.settingsBtn, "click", () => { state.settingsOpen = !state.settingsOpen; render(); });
+    on(r.openDoc, "click", openDoc);
     radios(r.power, v => { state.power = v === "on"; setEnabled(state.power); rememberUi(); });
     on(r.panelWpm, "change", () => numberSetting(r.panelWpm, "wpm", 60, 1200));
     on(r.panelSize, "change", () => numberSetting(r.panelSize, "fontSize", 14, 96));
@@ -672,6 +690,7 @@
     r.power.el.title = denied ? "Sprit is denied on this site — change it in Settings" : "";
     setVal(r.panelWpm, s.wpm);
     setVal(r.panelSize, s.fontSize);
+    r.openDoc.textContent = IS_PDF ? "Read this PDF" : "Open a PDF or ebook";
 
     // settings sheet
     r.sheet.classList.toggle("hidden", !state.settingsOpen);
@@ -719,7 +738,7 @@
   }
 
   function renderHint() {
-    const show = state.enabled && state.s.hints && !state.hintClosed &&
+    const show = state.enabled && !IS_PDF && !(PAGE && !PAGE.key) && state.s.hints && !state.hintClosed &&
       (state.hintAsking || (!player.total && !state.hinted[HOSTNAME]));
     r.hint.classList.toggle("hidden", !show);
     r.hintTips.classList.toggle("hidden", state.hintAsking);
@@ -796,6 +815,16 @@
     r.box.style.left = x + "px";
     r.box.style.top = y + "px";
   }
+
+  // Used by Sprit's own PDF and ebook page.
+  SR.app = {
+    read(els) {
+      if (!ready) return;
+      if (!state.enabled) toggleAll();
+      if (state.enabled) selectBlocks(els);
+    },
+    clear() { if (ready) clearSelection(); }
+  };
 
   init();
 })();
