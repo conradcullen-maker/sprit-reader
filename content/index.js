@@ -113,9 +113,11 @@
     r = ui.build(shadow);
     document.documentElement.append(host);
     // Some SPAs rebuild <html>'s children; put ourselves back if that happens.
-    new MutationObserver(() => {
+    const observer = new MutationObserver(() => {
+      if (!core.alive()) { observer.disconnect(); teardown(); return; } // replaced by a newer copy
       if (!host.isConnected && document.documentElement) document.documentElement.append(host);
-    }).observe(document.documentElement, { childList: true });
+    });
+    observer.observe(document.documentElement, { childList: true });
   }
 
   function teardown() {

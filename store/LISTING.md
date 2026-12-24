@@ -33,9 +33,9 @@ Private: no account, no ads and no tracking. The text you read stays in your bro
 
 **activeTab:** Lets a toolbar click open the reader in the current tab when that tab was open before the extension was installed.
 
-**scripting:** Injects the extension's own packaged reader files into that tab after the toolbar click.
+**scripting:** Injects the extension's own packaged reader files into tabs that were already open when the extension was installed or updated, so the shortcut works there without a refresh.
 
-**Host permission (content script on all sites):** Users can read text on any web page, so the reader must be able to run on any page. It reads page text locally to display it and does not store or transmit it.
+**Host permission (all sites):** Users can read text on any web page, so the reader must be able to run on any page. It reads page text locally to display it and does not store or transmit it.
 
 **Remote code:** No, all code is in the package.
 

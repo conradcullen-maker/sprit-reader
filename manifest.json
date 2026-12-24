@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Sprit Reader",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Speed-read any block of text on a page, one word at a time, aligned on a pivot letter.",
   "icons": {
     "16": "icons/icon16.png",
@@ -21,6 +21,7 @@
     "service_worker": "background.js"
   },
   "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": ["<all_urls>"],
   "content_scripts": [
     {
       "matches": ["<all_urls>"],

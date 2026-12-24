@@ -11,6 +11,16 @@ const CONTENT_FILES = [
 
 chrome.action.setBadgeBackgroundColor({ color: "#5980a6" });
 
+// Tabs that are already open when the extension is installed or updated have no
+// working content script, so Alt+R would do nothing there. Load the reader into them.
+chrome.runtime.onInstalled.addListener(async ({ reason }) => {
+  if (reason !== "install" && reason !== "update") return;
+  for (const tab of await chrome.tabs.query({ url: ["http://*/*", "https://*/*", "file:///*"] })) {
+    if (tab.discarded) continue; // loads the reader itself when it wakes up
+    chrome.scripting.executeScript({ target: { tabId: tab.id }, files: CONTENT_FILES }).catch(() => {});
+  }
+});
+
 chrome.action.onClicked.addListener(async (tab) => {
   if (!tab.id) return;
   try {

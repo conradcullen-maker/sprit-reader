@@ -8,7 +8,6 @@ RSVP speed reader for any web page: hover a block, click it, read it one word at
 1. Download the `sprit-reader` zip from the [latest release](https://github.com/conradcullen-maker/sprit-reader/releases/latest) and unzip it into a folder you will keep.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and pick the unzipped folder.
-4. Reload any tabs that were already open (or click the toolbar icon, which loads the reader into the current tab).
 
 ## Use
 - **Alt+R** (rebindable in Settings) or the toolbar icon turns the reader and panel on/off. The choice applies to every open tab and every new page, so off stays off until you turn it back on.
@@ -16,8 +15,8 @@ RSVP speed reader for any web page: hover a block, click it, read it one word at
 - **Space** play/pause · **← →** step · **Shift+← →** ±10 words · **Esc** clear · **Alt+S** settings.
 
 ## Layout
-- `manifest.json`: MV3, with `storage`, `activeTab`, and `scripting` (used to inject into tabs opened before install)
-- `background.js`: toolbar click toggles the reader, and the per-tab "ON" badge
+- `manifest.json`: MV3, with `storage`, `activeTab`, and `scripting` plus access to all sites (used to load the reader into tabs that were already open at install or update)
+- `background.js`: loads the reader into open tabs after an install or update, toolbar click toggles the reader, and the per-tab "ON" badge
 - `content/core.js`: defaults, `chrome.storage` wrappers, and hotkey parsing
 - `content/blocks.js`: block detection and heading→section grouping
 - `content/reader.js`: chunking, pivot (ORP), timing, fit-to-box, and the playback engine

@@ -20,7 +20,7 @@ Removing the extension deletes the data on that device.
 ## Permissions
 - **Access to websites:** needed to put the reader on the pages you want to read.
 - **storage:** saves the items listed above.
-- **activeTab and scripting:** load the reader into a tab that was already open when you click the toolbar button.
+- **activeTab and scripting:** load the reader into tabs that were already open when the extension was installed or updated, or when you click the toolbar button.
 
 ## Questions
 Open an issue on this project's GitHub page.
