@@ -19,6 +19,7 @@
   const K_SETTINGS = "rx.settings"; // chrome.storage.sync
   const K_SITES = "rx.sites";       // chrome.storage.local  { host: "allow" | "deny" }
   const K_RESUME = "rx.resume";     // chrome.storage.local  { key: { w: wordIndex, t: time } }
+  const K_PLACES = "rx.places";     // chrome.storage.local  { document: { p: chapterIndex, t: time } }
   const K_HINTED = "rx.hinted";     // chrome.storage.local  { host: true }
   const K_UI = "rx.ui";             // chrome.storage.local  { enabled, panelOpen, by } — last choice, shared by all pages and tabs
   const RESUME_MAX = 300;
@@ -49,6 +50,17 @@
     try { await chrome.storage[area].set({ [key]: value }); } catch (e) {}
   }
 
+  /** Add an entry to a stored map, dropping the oldest ones past RESUME_MAX. */
+  async function setCapped(area, key, entry) {
+    const all = await get("local", area, {});
+    all[key] = Object.assign({ t: Date.now() }, entry);
+    const keys = Object.keys(all);
+    if (keys.length > RESUME_MAX) {
+      keys.sort((a, b) => all[a].t - all[b].t).slice(0, keys.length - RESUME_MAX).forEach(k => delete all[k]);
+    }
+    await set("local", area, all);
+  }
+
   const storage = {
     loadSettings: async () => normalizeSettings(await get("sync", K_SETTINGS, null)),
     saveSettings: (s) => set("sync", K_SETTINGS, s),
@@ -62,15 +74,12 @@
       const all = await get("local", K_RESUME, {});
       return all[key] ? all[key].w : null;
     },
-    async saveResume(key, w) {
-      const all = await get("local", K_RESUME, {});
-      all[key] = { w, t: Date.now() };
-      const keys = Object.keys(all);
-      if (keys.length > RESUME_MAX) {
-        keys.sort((a, b) => all[a].t - all[b].t).slice(0, keys.length - RESUME_MAX).forEach(k => delete all[k]);
-      }
-      await set("local", K_RESUME, all);
+    saveResume: (key, w) => setCapped(K_RESUME, key, { w }),
+    async loadPlace(key) {
+      const all = await get("local", K_PLACES, {});
+      return all[key] ? all[key].p : null;
     },
+    savePlace: (key, p) => setCapped(K_PLACES, key, { p }),
     onChange(fn) {
       if (!alive()) return;
       try {
